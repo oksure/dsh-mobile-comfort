@@ -29,10 +29,13 @@
       "platform": "web"
     },
     "compatibility": {
-      "dsh": "0.1.5-rc.2 || 0.1.7-rc.2",
+      "dsh": "0.1.5-rc.2 || 0.1.7-rc.2 || 0.2.1-alpha.1 || 0.2.1-alpha.2 || 0.2.1-alpha.3",
       "dshReleases": {
         "0.1.5-rc.2": "compatible",
-        "0.1.7-rc.2": "compatible"
+        "0.1.7-rc.2": "compatible",
+        "0.2.1-alpha.1": "compatible",
+        "0.2.1-alpha.2": "compatible",
+        "0.2.1-alpha.3": "compatible"
       },
       "dshOperations": {
         "0.1.5-rc.2": {
@@ -42,6 +45,24 @@
           "rollback": "unknown"
         },
         "0.1.7-rc.2": {
+          "install": "passed",
+          "start": "passed",
+          "uninstall": "passed",
+          "rollback": "unknown"
+        },
+        "0.2.1-alpha.1": {
+          "install": "passed",
+          "start": "passed",
+          "uninstall": "passed",
+          "rollback": "unknown"
+        },
+        "0.2.1-alpha.2": {
+          "install": "passed",
+          "start": "passed",
+          "uninstall": "passed",
+          "rollback": "unknown"
+        },
+        "0.2.1-alpha.3": {
           "install": "passed",
           "start": "passed",
           "uninstall": "passed",
