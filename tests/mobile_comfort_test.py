@@ -31,9 +31,27 @@ aside { width: 280px; }
   <main><header class="wSkVaW_header">Heading</header><button id="outside">Outside</button></main><div></div>
 </div></div>'''
 
+# 0.2.2-alpha.3 shape: the native narrow drawer puts its mask first and sets
+# the grid itself; the plugin must leave both alone.
+DRAWER_HTML = '''<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body { margin: 0; }
+#root > .frame { display: grid; position: relative; height: 100vh; }
+.frame > [data-sidebar-mask] { position: absolute; inset: 0; }
+.frame > .x_sidebarCol { position: absolute; inset: 0 auto 0 0; width: 280px; z-index: 70; }
+.frame > main { grid-column: 2; }
+#outside { position: absolute; left: 320px; top: 400px; }
+</style>
+<div id="root"><div class="frame" data-rightbar-collapsed="true" data-sidebar-drawer="true"
+    style="grid-template-columns: 0px minmax(0px, 1fr) minmax(0px, 0px);">
+  <div data-sidebar-mask></div>
+  <div class="x_sidebarCol"><button aria-label="Collapse sidebar">Close</button>
+    <div role="treeitem" aria-selected="false">Session</div></div>
+  <main><button id="outside">Outside</button></main><div></div>
+</div></div>'''
 
-def mount(page):
-  page.set_content(HTML)
+
+def mount(page, html=HTML):
+  page.set_content(html)
   page.evaluate('''() => {
     window.__ModuleLoader__ = {load({factory}) { window.mobileComfort = factory(() => {}); }};
     window.closeCount = 0;
@@ -81,6 +99,27 @@ with sync_playwright() as playwright:
     assert closed['rail'] == 72 and closed['header'] == '56px', closed
     page.get_by_role('button', name='Collapse sidebar').tap()
     assert page.evaluate('window.closeCount') == 2
+    phone.close()
+
+    phone = browser.new_context(viewport={'width': 393, 'height': 852},
+                                is_mobile=True, has_touch=True)
+    page = phone.new_page()
+    mount(page, DRAWER_HTML)
+    drawer = page.evaluate('''() => {
+      const frame = document.querySelector('.frame');
+      const main = frame.querySelector('main').getBoundingClientRect();
+      const mask = frame.firstElementChild.getBoundingClientRect();
+      return {grid: getComputedStyle(frame).gridTemplateColumns,
+        mainX: main.x, mainW: main.width, maskW: mask.width};
+    }''')
+    assert drawer['grid'].split() == ['0px', '393px', '0px'], drawer
+    assert drawer['mainX'] == 0 and drawer['mainW'] == 393, drawer
+    assert drawer['maskW'] == 393, drawer
+    page.touchscreen.tap(350, 400)
+    assert page.evaluate('window.closeCount') == 0
+    assert page.evaluate('window.outsideCount') == 1
+    page.get_by_role('treeitem').tap()
+    assert page.evaluate('window.closeCount') == 1
     phone.close()
 
     desktop = browser.new_context(viewport={'width': 1440, 'height': 900})
