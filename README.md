@@ -25,6 +25,8 @@ Then restart the profile (`dsh web`). Verify by loading the UI on a phone: tappi
 
 For the drawer regression, run `python3 tests/mobile_comfort_test.py` with Playwright installed. It checks the installed DSH layout flag, full-width conversation behind the 393px touch drawer, outside-tap dismissal without click-through, the 0.2.2-alpha.3 native drawer left to DSH (full-width conversation, no swallowed taps, session tap still closes it), and unchanged 1440px desktop layout.
 
+On POSIX the test gives the browser a short, private temporary directory for its profile socket. The Playwright test profile uses the caller's temporary directory.
+
 ## Compatibility and disposable-profile evidence
 
 - Node.js: `>=22.0.0`.

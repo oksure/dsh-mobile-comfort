@@ -3,6 +3,7 @@
 import os
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
 
@@ -66,9 +67,14 @@ def mount(page, html=HTML):
   page.evaluate('window.mobileComfort.apply({effect(fn) { window.disposeMobile = fn(); }});')
 
 
-with sync_playwright() as playwright:
+# Chromium puts SingletonSocket under its own TMPDIR. Give the browser a short,
+# private path even when Playwright's profile lives deep in a task scratch tree.
+temp_root = '/tmp' if os.name == 'posix' else None
+with TemporaryDirectory(prefix='dsh-mobile-', dir=temp_root) as browser_tmp, sync_playwright() as playwright:
   executable = os.environ.get('DSH_TEST_CHROMIUM') or shutil.which('microsoft-edge')
-  browser = playwright.chromium.launch(headless=True, **({'executable_path': executable} if executable else {}))
+  launch_options = {'executable_path': executable} if executable else {}
+  browser = playwright.chromium.launch(
+    headless=True, env={**os.environ, 'TMPDIR': browser_tmp}, **launch_options)
   try:
     phone = browser.new_context(viewport={'width': 393, 'height': 852},
                                 is_mobile=True, has_touch=True)
