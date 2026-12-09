@@ -128,6 +128,25 @@ with TemporaryDirectory(prefix='dsh-mobile-', dir=temp_root) as browser_tmp, syn
     assert page.evaluate('window.closeCount') == 1
     phone.close()
 
+    # iPad portrait: touch device, but the sidebar is a docked column, not an
+    # overlay. Choosing a session or tapping the conversation must leave it open.
+    tablet = browser.new_context(viewport={'width': 834, 'height': 1194},
+                                 is_mobile=True, has_touch=True)
+    page = tablet.new_page()
+    mount(page)
+    docked = page.evaluate('''() => {
+      const frame = document.querySelector('.frame');
+      return {coarse: matchMedia('(hover: none) and (pointer: coarse)').matches,
+        grid: getComputedStyle(frame).gridTemplateColumns};
+    }''')
+    assert docked['coarse'] and docked['grid'].split()[0] == '280px', docked
+    page.get_by_role('treeitem').tap()
+    assert page.evaluate('window.closeCount') == 0
+    page.touchscreen.tap(350, 410)
+    assert page.evaluate('window.closeCount') == 0
+    assert page.evaluate('window.outsideCount') == 1
+    tablet.close()
+
     desktop = browser.new_context(viewport={'width': 1440, 'height': 900})
     page = desktop.new_page()
     mount(page)
